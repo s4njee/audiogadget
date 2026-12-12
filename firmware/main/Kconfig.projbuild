@@ -1,0 +1,142 @@
+menu "audiogadget"
+
+    config AUDIOGADGET_USB_VOICE
+        bool "Route Sarah and XDIS through the laptop's USB cable"
+        depends on ESP_CONSOLE_UART_DEFAULT && !ESP_CONSOLE_USB_SERIAL_JTAG_ENABLED
+        depends on !AUDIOGADGET_TONE && !AUDIOGADGET_AUTORECORD
+        default n
+        help
+            Use host/usb_voice.py over native USB Serial/JTAG instead of Wi-Fi.
+            Keep the ESP-IDF console on UART0 to leave USB free for audio.
+
+    config AUDIOGADGET_DIRECT_REALTIME
+        bool "Use direct OpenAI Realtime for BOOT hold-to-talk"
+        depends on !AUDIOGADGET_USB_VOICE
+        default n
+        help
+            Send held-button microphone recordings directly to OpenAI.
+            The Sarah wake listener continues to use the configured host.
+
+    config AUDIOGADGET_WIFI_SSID
+        string "Wi-Fi SSID"
+        default ""
+        help
+            Your 2.4 GHz network. The ESP32-S3 has no 5 GHz radio, so a 5 GHz-only
+            SSID will simply never connect. Leave empty to skip Wi-Fi entirely.
+
+    config AUDIOGADGET_WIFI_PASSWORD
+        string "Wi-Fi password"
+        default ""
+        help
+            Leave empty for an open network (also sets the auth threshold to OPEN).
+
+    config AUDIOGADGET_STREAM_URL
+        string "PCM stream URL"
+        default "http://192.0.2.10:8654/stream"
+        help
+            Where the host is serving raw PCM. Use the host's LAN address, not
+            localhost. Verify with: ipconfig getifaddr en0
+
+    config AUDIOGADGET_DISCOVER
+        bool "Find the host over Bonjour (_audiogadget._tcp)"
+        default y
+        help
+            Look the host up by service name on the local network, so the Mac
+            getting a new IP address does not need a reflash. The fixed URLs
+            here are used when no host answers. Needs the Mac and the board on
+            the same Wi-Fi network (mDNS does not cross routers).
+
+    config AUDIOGADGET_STREAM_TOKEN
+        string "Stream token (optional)"
+        default ""
+        help
+            Sent as the X-Token header. Must match the host's --token value.
+
+    config AUDIOGADGET_XDIS_ALERT
+        bool "Show XDIS machine alerts on the RGB ring"
+        default n
+        help
+            Poll the AudioGadget host's XDIS lights service on port 8655.
+            A machine that is disconnected or idle makes the ring solid red.
+
+    config AUDIOGADGET_WAKE_TOKEN
+        string "Hey Sarah shared token"
+        default ""
+        help
+            Must match AUDIOGADGET_WAKE_TOKEN in the Mac host environment or .env.
+
+    config AUDIOGADGET_WAKE_URL
+        string "Hey Sarah fallback URL"
+        default "http://192.0.2.10:8654/wake"
+        help
+            Bonjour discovery takes precedence when enabled and working.
+
+    config AUDIOGADGET_WAKE_ON_BOOT
+        bool "Listen for Hey Sarah after joining Wi-Fi"
+        default n
+        help
+            Enables the microphone listener after startup. The USB console 'w'
+            key toggles it during use. Requires a matching host wake service.
+
+    config AUDIOGADGET_SAMPLE_RATE
+        int "Sample rate (Hz)"
+        default 24000
+        help
+            Must match what the host sends. 24000 matches the host's macOS
+            `say` backend; a Piper 22050 Hz voice needs this changed (or the
+            host resampled).
+
+    config AUDIOGADGET_VOLUME
+        int "Codec output volume (0-100)"
+        default 70
+        range 0 100
+
+    config AUDIOGADGET_ASK_URL
+        string "Question upload URL"
+        default "http://192.0.2.10:8654/ask"
+        help
+            Where recorded questions are POSTed as audio/wav. Usually the same
+            host as the stream, different path.
+
+    config AUDIOGADGET_MIC_GAIN_DB
+        int "Microphone input gain (dB)"
+        default 37
+        range 0 40
+        help
+            ES7210 PGA gain. The default was far too low: a quiet room recorded
+            at -68 dBFS peak, i.e. unusable. 37 dB is near the chip maximum.
+
+    config AUDIOGADGET_MIC_MASK
+        int "Microphone bitmask (1=MIC1 2=MIC2 4=MIC3 8=MIC4)"
+        default 15
+        range 1 15
+        help
+            Which ES7210 inputs to enable. 15 enables all four so the wired pair
+            is found without knowing the board's routing.
+
+    config AUDIOGADGET_INTERRUPT_URL
+        string "Speech-cancel URL"
+        default "http://192.0.2.10:8654/interrupt"
+        help
+            POSTed when a capture starts, so the host abandons the answer it is
+            currently speaking rather than resuming it after the question.
+
+    config AUDIOGADGET_AUTORECORD
+        bool "Record 5 s at boot and upload it (mic bring-up test)"
+        default n
+        help
+            Skips the button and records 5 seconds shortly after Wi-Fi comes up,
+            then POSTs it. This is the M5 test: it proves the ES7210 capture path
+            without needing anyone to press anything. Turn it off for normal use.
+
+    config AUDIOGADGET_TONE
+        bool "Play the E1 test tone at boot instead of streaming"
+        default n
+        help
+            Plays a 1 kHz sine at -12 dBFS, 2 s on / 2 s off, forever.
+
+            This is the E1 bring-up diagnostic: if you can hear it, the codec,
+            I2S clocking, amp and speaker are all correct. Leave it disabled for
+            normal use -- with it off the app streams audio from the host.
+
+endmenu

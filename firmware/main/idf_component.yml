@@ -1,0 +1,10 @@
+dependencies:
+  # Verified against the upstream API at esp_codec_dev v1.6.0
+  # (esp_codec_dev_cfg_t = {dev_type, codec_if, data_if}; es8311_codec_cfg_t
+  #  carries pa_pin = -1 for this board since there is no PA enable).
+  espressif/esp_codec_dev: ^1.5.0
+  # Bonjour lookup of the host (_audiogadget._tcp), see discover_host().
+  espressif/mdns: ^1.4.0
+  espressif/led_strip: ^3.0.3
+  espressif/esp-dsp: ^1.8.2
+  espressif/esp_websocket_client: ^1.6.0

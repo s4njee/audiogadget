@@ -1,0 +1,16 @@
+[Unit]
+Description=Bluetooth DS18B20 temperature collector
+After=bluetooth.service postgresql.service
+Wants=bluetooth.service postgresql.service
+
+[Service]
+User=temperature-monitor
+WorkingDirectory=/opt/temperature-monitor
+EnvironmentFile=-/etc/temperature-monitor.env
+ExecStart=/opt/temperature-monitor/.venv/bin/python /opt/temperature-monitor/collector.py
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target

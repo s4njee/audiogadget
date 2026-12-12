@@ -1,0 +1,5 @@
+sensor/build/
+sensor/managed_components/
+sensor/sdkconfig*
+!sensor/sdkconfig.defaults
+pi/.venv/

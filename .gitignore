@@ -1,0 +1,55 @@
+# factory images are big, machine-specific, and not source
+factory_backup_*.bin
+*.bin
+
+# python
+.venv/
+.venv
+__pycache__/
+*.pyc
+
+# runtime state
+seen.sqlite3
+*.wav
+*.pcm
+
+# local secrets
+.env
+firmware/sdkconfig
+firmware/sdkconfig.old
+firmware/build/
+
+# voice/audio artefacts
+markets.sqlite3
+recordings/
+questions.jsonl
+voices/*.onnx
+voices/*.json
+/voices
+/models
+
+# answerer conversation memory (questions you asked)
+.ask_history.json
+.ask_history.json.tmp
+.opencode_session
+
+# wiki essays written by OpenAI
+essays/
+
+# voice comparison samples
+samples/
+
+# friend mode: conversation and private notes about you
+.friend_history.json
+.friend_history.json.*
+.friend_memory.md
+.friend_memory.md.*
+.ask_history.json.*
+
+# Generated dependencies and local build files
+.DS_Store
+**/.DS_Store
+**/managed_components/
+**/build/
+**/sdkconfig
+**/sdkconfig.old

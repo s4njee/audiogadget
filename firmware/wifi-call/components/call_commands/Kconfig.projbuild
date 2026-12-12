@@ -1,0 +1,3 @@
+config AUDIOGADGET_WIFI_CALL
+    bool
+    default y

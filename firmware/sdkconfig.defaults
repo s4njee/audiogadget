@@ -1,0 +1,25 @@
+# Waveshare ESP32-S3-AUDIO-Board
+CONFIG_IDF_TARGET_ESP32S3=y
+
+# 16 MB flash (N16R8); single app is plenty for the current stage.
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+CONFIG_ESPTOOLPY_FLASHSIZE="16MB"
+CONFIG_PARTITION_TABLE_SINGLE_APP_LARGE=y
+
+# Console over the native USB-Serial/JTAG port, so `idf.py monitor` just works
+# on /dev/cu.usbmodem* without a UART bridge.
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+CONFIG_ESP_CONSOLE_SECONDARY_NONE=y
+
+# Logging / timing for audio work.
+CONFIG_LOG_DEFAULT_LEVEL_INFO=y
+CONFIG_FREERTOS_HZ=1000
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192
+
+# 8 MB octal PSRAM (the R8 in N16R8): holds up to 30 s of push-to-talk audio.
+# If the chip is missing, boot continues and capture falls back to 3 s in RAM.
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_OCT=y
+CONFIG_SPIRAM_SPEED_80M=y
+CONFIG_SPIRAM_IGNORE_NOTFOUND=y
+CONFIG_AUDIOGADGET_DISCOVER=y
