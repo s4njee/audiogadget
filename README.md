@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="icon.jpg" alt="AudioGadget speaker icon" width="144">
+  <img src="icon.png" alt="AudioGadget speaker icon" width="144">
 </p>
 <h1 align="center">AudioGadget</h1>
 <p align="center">A voice assistant, speaker, and status display built on the Waveshare ESP32-S3 Audio Board.</p>
